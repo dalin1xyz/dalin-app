@@ -9,7 +9,7 @@ export default async function handler(req, res) {
 
   try {
     const base = 'https://api.' + 'cloudflare.com' + '/client/v4/accounts/';
-    const url = `${base}${process.env.CF_ACCOUNT_ID}/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast`;
+    const url = `${base}${process.env.CF_ACCOUNT_ID}/ai/run/@cf/meta/llama-3.1-8b-instruct-fast`;
 
     const response = await fetch(url, {
       method: 'POST',
@@ -18,7 +18,9 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        messages: [systemPrompt, ...messages.slice(-10)]
+        messages: [systemPrompt, ...messages.slice(-8)],
+        max_tokens: 250,
+        temperature: 0.75
       })
     });
 

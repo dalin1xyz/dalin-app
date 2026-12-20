@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>в закрепе • dalin1xyz</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0f1115">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0f1115; color: #f1f5f9; display: flex; flex-direction: column; height: 100dvh; }
+    header { background: #161920; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #262a34; }
+    .profile { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #ec4899); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; color: #fff; }
+    .info h1 { font-size: 15px; font-weight: 600; color: #ffffff; display: flex; align-items: center; gap: 6px; }
+    .pin { font-size: 12px; color: #a5b4fc; background: rgba(99, 102, 241, 0.15); padding: 2px 6px; border-radius: 6px; }
+    .info p { font-size: 12px; color: #34d399; margin-top: 2px; }
+    .tt-link { font-size: 12px; color: #94a3b8; text-decoration: none; border: 1px solid #2e3340; padding: 6px 10px; border-radius: 12px; }
+    #chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 82%; padding: 11px 15px; border-radius: 18px; line-height: 1.45; font-size: 15px; word-wrap: break-word; }
+    .bot { background: #1e222b; color: #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid #2a2f3c; }
+    .user { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #ffffff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .disclaimer { font-size: 11px; color: #64748b; text-align: center; padding: 4px 16px; }
+    form { background: #161920; padding: 12px; display: flex; gap: 8px; border-top: 1px solid #262a34; }
+    input { flex: 1; padding: 12px 16px; background: #0f1115; color: #fff; border: 1px solid #2e3340; border-radius: 24px; font-size: 15px; outline: none; }
+    input:focus { border-color: #6366f1; }
+    button { background: #6366f1; color: white; border: none; border-radius: 24px; padding: 0 18px; font-weight: 600; cursor: pointer; }
+    button:disabled { background: #334155; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="profile">
+      <div class="avatar">D</div>
+      <div class="info">
+        <h1>в закрепе <span class="pin">📌 всегда рядом</span></h1>
+        <p>● в сети</p>
+      </div>
+    </div>
+    <a href="https://tiktok.com" target="_blank" class="tt-link">@dalin1xyz</a>
+  </header>
+
+  <div id="chat">
+    <div class="msg bot">привет. если на душе тяжело, одиноко или просто нужно выговориться — я здесь. расскажи, что случилось?</div>
+  </div>
+  <div class="disclaimer">чат создан для дружеской поддержки • не заменяет помощь специалиста</div>
+
+  <form id="form">
+    <input type="text" id="input" placeholder="напиши всё, что на душе..." autocomplete="off" required>
+    <button type="submit" id="btn">↑</button>
+  </form>
+
+  <script>
+    const chat = document.getElementById('chat');
+    const form = document.getElementById('form');
+    const input = document.getElementById('input');
+    const btn = document.getElementById('btn');
+    let history = [];
+
+    function addMsg(text, sender) {
+      const div = document.createElement('div');
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      addMsg(text, 'user');
+      history.push({ role: 'user', content: text });
+      input.value = '';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: history })
+        });
+        const data = await res.json();
+        if (data.reply) {
+          addMsg(data.reply, 'bot');
+          history.push({ role: 'assistant', content: data.reply });
+        } else {
+          addMsg('связь немного подвисла, напиши ещё раз, я тут.', 'bot');
+        }
+      } catch {
+        addMsg('не получилось отправить, проверь интернет.', 'bot');
+      } finally {
+        btn.disabled = false;
+        input.focus();
+      }
+    });
+  </script>
+</body>
+</html>

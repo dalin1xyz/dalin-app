@@ -14,12 +14,17 @@
     .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #ec4899); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; color: #fff; }
     .info h1 { font-size: 15px; font-weight: 600; color: #ffffff; display: flex; align-items: center; gap: 6px; }
     .pin { font-size: 12px; color: #a5b4fc; background: rgba(99, 102, 241, 0.15); padding: 2px 6px; border-radius: 6px; }
-    #status { font-size: 12px; color: #34d399; margin-top: 2px; transition: color 0.2s; }
+    #status { font-size: 12px; color: #34d399; margin-top: 2px; }
     .tt-link { font-size: 12px; color: #94a3b8; text-decoration: none; border: 1px solid #2e3340; padding: 6px 10px; border-radius: 12px; }
     #chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
     .msg { max-width: 82%; padding: 11px 15px; border-radius: 18px; line-height: 1.45; font-size: 15px; word-wrap: break-word; }
     .bot { background: #1e222b; color: #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid #2a2f3c; }
     .user { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #ffffff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .typing { display: flex; gap: 5px; align-items: center; padding: 14px 18px; }
+    .typing span { width: 7px; height: 7px; background: #a5b4fc; border-radius: 50%; animation: blink 1.2s infinite; }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); } 40% { opacity: 1; transform: scale(1.1); } }
     .disclaimer { font-size: 11px; color: #64748b; text-align: center; padding: 4px 16px; }
     form { background: #161920; padding: 12px; display: flex; gap: 8px; border-top: 1px solid #262a34; }
     input { flex: 1; padding: 12px 16px; background: #0f1115; color: #fff; border: 1px solid #2e3340; border-radius: 24px; font-size: 15px; outline: none; }
@@ -66,6 +71,20 @@
       chat.scrollTop = chat.scrollHeight;
     }
 
+    function showTyping() {
+      const div = document.createElement('div');
+      div.className = 'msg bot typing';
+      div.id = 'typing-bubble';
+      div.innerHTML = '<span></span><span></span><span></span>';
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function hideTyping() {
+      const el = document.getElementById('typing-bubble');
+      if (el) el.remove();
+    }
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const text = input.value.trim();
@@ -77,6 +96,7 @@
       btn.disabled = true;
       status.textContent = '✎ Печатает...';
       status.style.color = '#a5b4fc';
+      showTyping();
 
       try {
         const res = await fetch('/api/chat', {
@@ -87,6 +107,7 @@
         const raw = await res.text();
         let data = {};
         try { data = JSON.parse(raw); } catch {}
+        hideTyping();
 
         if (data.reply) {
           addMsg(data.reply, 'bot');
@@ -95,6 +116,7 @@
           addMsg(`Код ${res.status}: ${raw.slice(0, 150)}`, 'bot');
         }
       } catch (err) {
+        hideTyping();
         addMsg(`Сбой сети: ${err.message}`, 'bot');
       } finally {
         btn.disabled = false;

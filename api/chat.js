@@ -8,27 +8,27 @@ export default async function handler(req, res) {
   };
 
   try {
-    const url = 'https://router.' + 'huggingface.co' + '/v1/chat/completions';
+    const base = 'https://api.' + 'cloudflare.com' + '/client/v4/accounts/';
+    const url = `${base}${process.env.CF_ACCOUNT_ID}/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast`;
+
     const response = await fetch(url, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${process.env.HF_TOKEN}`,
+        'Authorization': `Bearer ${process.env.CF_API_TOKEN}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: 'Qwen/Qwen2.5-72B-Instruct',
-        messages: [systemPrompt, ...messages.slice(-10)],
-        max_tokens: 300,
-        temperature: 0.75
+        messages: [systemPrompt, ...messages.slice(-10)]
       })
     });
 
     const data = await response.json();
-    if (!response.ok) {
-      return res.status(200).json({ reply: `Техническая ошибка: ${data.error?.message || data.error || response.status}` });
+    if (!response.ok || !data.success) {
+      const errMsg = data.errors?.[0]?.message || response.status;
+      return res.status(200).json({ reply: `Техническая ошибка: ${errMsg}` });
     }
 
-    const reply = data.choices?.[0]?.message?.content;
+    const reply = data.result?.response;
     res.status(200).json({ reply });
   } catch (error) {
     res.status(200).json({ reply: `Ошибка соединения: ${error.message}` });

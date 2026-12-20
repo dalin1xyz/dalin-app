@@ -14,7 +14,7 @@
     .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #ec4899); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; color: #fff; }
     .info h1 { font-size: 15px; font-weight: 600; color: #ffffff; display: flex; align-items: center; gap: 6px; }
     .pin { font-size: 12px; color: #a5b4fc; background: rgba(99, 102, 241, 0.15); padding: 2px 6px; border-radius: 6px; }
-    .info p { font-size: 12px; color: #34d399; margin-top: 2px; }
+    #status { font-size: 12px; color: #34d399; margin-top: 2px; transition: color 0.2s; }
     .tt-link { font-size: 12px; color: #94a3b8; text-decoration: none; border: 1px solid #2e3340; padding: 6px 10px; border-radius: 12px; }
     #chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
     .msg { max-width: 82%; padding: 11px 15px; border-radius: 18px; line-height: 1.45; font-size: 15px; word-wrap: break-word; }
@@ -34,7 +34,7 @@
       <div class="avatar">D</div>
       <div class="info">
         <h1>В закрепе <span class="pin">📌 Всегда рядом</span></h1>
-        <p>● В сети</p>
+        <p id="status">● В сети</p>
       </div>
     </div>
     <a href="https://tiktok.com" target="_blank" class="tt-link">@dalin1xyz</a>
@@ -55,6 +55,7 @@
     const form = document.getElementById('form');
     const input = document.getElementById('input');
     const btn = document.getElementById('btn');
+    const status = document.getElementById('status');
     let history = [];
 
     function addMsg(text, sender) {
@@ -74,6 +75,8 @@
       history.push({ role: 'user', content: text });
       input.value = '';
       btn.disabled = true;
+      status.textContent = '✎ Печатает...';
+      status.style.color = '#a5b4fc';
 
       try {
         const res = await fetch('/api/chat', {
@@ -95,6 +98,8 @@
         addMsg(`Сбой сети: ${err.message}`, 'bot');
       } finally {
         btn.disabled = false;
+        status.textContent = '● В сети';
+        status.style.color = '#34d399';
         input.focus();
       }
     });

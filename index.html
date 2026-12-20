@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>в закрепе • dalin1xyz</title>
+  <title>В закрепе • dalin1xyz</title>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#0f1115">
   <style>
@@ -33,20 +33,20 @@
     <div class="profile">
       <div class="avatar">D</div>
       <div class="info">
-        <h1>в закрепе <span class="pin">📌 всегда рядом</span></h1>
-        <p>● в сети</p>
+        <h1>В закрепе <span class="pin">📌 Всегда рядом</span></h1>
+        <p>● В сети</p>
       </div>
     </div>
     <a href="https://tiktok.com" target="_blank" class="tt-link">@dalin1xyz</a>
   </header>
 
   <div id="chat">
-    <div class="msg bot">привет. если на душе тяжело, одиноко или просто нужно выговориться — я здесь. расскажи, что случилось?</div>
+    <div class="msg bot">Здравствуй, дорогой мой друг. Если на душе тяжело, одиноко или просто нужно выговориться — я рядом. Расскажи, что у тебя случилось?</div>
   </div>
-  <div class="disclaimer">чат создан для дружеской поддержки • не заменяет помощь специалиста</div>
+  <div class="disclaimer">Чат создан для дружеской поддержки • Не заменяет помощь специалиста</div>
 
   <form id="form">
-    <input type="text" id="input" placeholder="напиши всё, что на душе..." autocomplete="off" required>
+    <input type="text" id="input" placeholder="Напиши всё, что у тебя на душе..." autocomplete="off" required>
     <button type="submit" id="btn">↑</button>
   </form>
 
@@ -81,15 +81,18 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ messages: history })
         });
-        const data = await res.json();
+        const raw = await res.text();
+        let data = {};
+        try { data = JSON.parse(raw); } catch {}
+
         if (data.reply) {
           addMsg(data.reply, 'bot');
           history.push({ role: 'assistant', content: data.reply });
         } else {
-          addMsg('связь немного подвисла, напиши ещё раз, я тут.', 'bot');
+          addMsg(`Код ${res.status}: ${raw.slice(0, 150)}`, 'bot');
         }
-      } catch {
-        addMsg('не получилось отправить, проверь интернет.', 'bot');
+      } catch (err) {
+        addMsg(`Сбой сети: ${err.message}`, 'bot');
       } finally {
         btn.disabled = false;
         input.focus();

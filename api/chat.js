@@ -9,7 +9,7 @@ export default async function handler(req, res) {
 
   try {
     const base = 'https://api.' + 'cloudflare.com' + '/client/v4/accounts/';
-    const url = `${base}${process.env.CF_ACCOUNT_ID}/ai/run/@cf/google/gemma-3-12b-it`;
+    const url = `${base}${process.env.CF_ACCOUNT_ID}/ai/run/@cf/qwen/qwen2.5-72b-instruct`;
 
     const response = await fetch(url, {
       method: 'POST',

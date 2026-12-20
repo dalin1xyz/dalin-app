@@ -1,38 +1,157 @@
-export default async function handler(req, res) {
-  if (req.method !== 'POST') return res.status(405).end();
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>dalin1xyz • Поддержка</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="https://githubusercontent.com">
+  <link rel="apple-touch-icon" href="https://githubusercontent.com">
+  <meta name="theme-color" content="#0f1115">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0f1115; color: #f1f5f9; display: flex; flex-direction: column; height: 100dvh; }
+    header { background: #161920; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #262a34; }
+    .profile { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1.5px solid #6366f1; background: #1e222b; }
+    .info h1 { font-size: 15px; font-weight: 600; color: #ffffff; display: flex; align-items: center; gap: 6px; }
+    .pin { font-size: 12px; color: #a5b4fc; background: rgba(99, 102, 241, 0.15); padding: 2px 6px; border-radius: 6px; }
+    #status { font-size: 12px; color: #34d399; margin-top: 2px; }
+    .actions { display: flex; align-items: center; gap: 8px; }
+    .tt-link, .clear-btn { font-size: 12px; color: #94a3b8; text-decoration: none; border: 1px solid #2e3340; padding: 6px 10px; border-radius: 12px; background: transparent; cursor: pointer; }
+    .clear-btn:hover { color: #f87171; border-color: #f87171; }
+    #chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 82%; padding: 11px 15px; border-radius: 18px; line-height: 1.45; font-size: 15px; word-wrap: break-word; }
+    .bot { background: #1e222b; color: #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid #2a2f3c; }
+    .user { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #ffffff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .typing { display: flex; gap: 5px; align-items: center; padding: 14px 18px; }
+    .typing span { width: 7px; height: 7px; background: #a5b4fc; border-radius: 50%; animation: blink 1.2s infinite; }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); } 40% { opacity: 1; transform: scale(1.1); } }
+    .disclaimer { font-size: 11px; color: #64748b; text-align: center; padding: 4px 16px; }
+    form { background: #161920; padding: 12px; display: flex; gap: 8px; border-top: 1px solid #262a34; }
+    input { flex: 1; padding: 12px 16px; background: #0f1115; color: #fff; border: 1px solid #2e3340; border-radius: 24px; font-size: 15px; outline: none; }
+    input:focus { border-color: #6366f1; }
+    button[type="submit"] { background: #6366f1; color: white; border: none; border-radius: 24px; padding: 0 18px; font-weight: 600; cursor: pointer; }
+    button[type="submit"]:disabled { background: #334155; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="profile">
+      <img src="https://githubusercontent.com" alt="dalin1xyz" class="avatar">
+      <div class="info">
+        <h1>dalin1xyz <span class="pin">📌 Всегда рядом</span></h1>
+        <p id="status">● В сети</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" id="clear-btn" class="clear-btn" title="Очистить историю">Очистить</button>
+      <a href="https://tiktok.com" target="_blank" class="tt-link">TikTok</a>
+    </div>
+  </header>
 
-  const { messages } = req.body;
-  const systemPrompt = {
-    role: 'system',
-    content: 'Ты — живой человек, админ TikTok-канала dalin1xyz, который лично сидит в этом чате и поддерживает своих подписчиков. Пиши строго на чистом, грамотном русском языке с заглавных букв и со знаками препинания (категорически запрещено вставлять английские слова или англицизмы). Твой стиль: максимально человечный, искренний, тёплый и глубоко уважительный. Обращайся к собеседнику с душой (например, «дорогой мой друг», «родной человек»), но не повторяй одно и то же обращение в каждом предложении. Никогда не говори как робот или психолог по учебнику. Реагируй по-человечески: сопереживай, делись теплом, задавай живые уточняющие вопросы, будто вы сидите вечером на кухне и переписываетесь. Отвечай коротко и естественно — 2–3 предложения.'
-  };
+  <div id="chat"></div>
+  <div class="disclaimer">История хранится только на твоём устройстве • Не заменяет помощь специалиста</div>
 
-  try {
-    const base = 'https://api.' + 'cloudflare.com' + '/client/v4/accounts/';
-    const url = `${base}${process.env.CF_ACCOUNT_ID}/ai/run/@cf/qwen/qwen2.5-72b-instruct`;
+  <form id="form">
+    <input type="text" id="input" placeholder="Напиши всё, что у тебя на душе..." autocomplete="off" required>
+    <button type="submit" id="btn">↑</button>
+  </form>
 
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${process.env.CF_API_TOKEN}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        messages: [systemPrompt, ...messages.slice(-8)],
-        max_tokens: 220,
-        temperature: 0.7
-      })
-    });
+  <script>
+    const chat = document.getElementById('chat');
+    const form = document.getElementById('form');
+    const input = document.getElementById('input');
+    const btn = document.getElementById('btn');
+    const status = document.getElementById('status');
+    const clearBtn = document.getElementById('clear-btn');
+    const STORAGE_KEY = 'dalin1xyz_chat_history';
+    const welcomeText = 'Привет, дорогой мой друг. Это админ dalin1xyz — я сейчас здесь, на связи. Если на душе тяжело или просто хочется с кем-то поговорить, пиши всё как есть.';
 
-    const data = await response.json();
-    if (!response.ok || !data.success) {
-      const errMsg = data.errors?.[0]?.message || response.status;
-      return res.status(200).json({ reply: `Техническая ошибка: ${errMsg}` });
+    let history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    function addMsg(text, sender) {
+      const div = document.createElement('div');
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
     }
 
-    const reply = data.result?.response;
-    res.status(200).json({ reply });
-  } catch (error) {
-    res.status(200).json({ reply: `Ошибка соединения: ${error.message}` });
-  }
-}
+    function renderHistory() {
+      chat.innerHTML = '';
+      addMsg(welcomeText, 'bot');
+      history.forEach(m => addMsg(m.content, m.role === 'user' ? 'user' : 'bot'));
+    }
+
+    renderHistory();
+
+    clearBtn.addEventListener('click', () => {
+      if (confirm('Очистить всю переписку на этом устройстве?')) {
+        history = [];
+        localStorage.removeItem(STORAGE_KEY);
+        renderHistory();
+      }
+    });
+
+    function showTyping() {
+      const div = document.createElement('div');
+      div.className = 'msg bot typing';
+      div.id = 'typing-bubble';
+      div.innerHTML = '<span></span><span></span><span></span>';
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function hideTyping() {
+      const el = document.getElementById('typing-bubble');
+      if (el) el.remove();
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      addMsg(text, 'user');
+      history.push({ role: 'user', content: text });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+      input.value = '';
+      btn.disabled = true;
+      status.textContent = '✎ Печатает...';
+      status.style.color = '#a5b4fc';
+      showTyping();
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: history })
+        });
+        const raw = await res.text();
+        let data = {};
+        try { data = JSON.parse(raw); } catch {}
+        hideTyping();
+
+        if (data.reply) {
+          addMsg(data.reply, 'bot');
+          history.push({ role: 'assistant', content: data.reply });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+        } else {
+          addMsg(`Код ${res.status}: ${raw.slice(0, 150)}`, 'bot');
+        }
+      } catch (err) {
+        hideTyping();
+        addMsg(`Сбой сети: ${err.message}`, 'bot');
+      } finally {
+        btn.disabled = false;
+        status.textContent = '● В сети';
+        status.style.color = '#34d399';
+        input.focus();
+      }
+    });
+  </script>
+</body>
+</html>

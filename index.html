@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>dalin1xyz • Поддержка</title>
   <link rel="manifest" href="/manifest.json">
-  <link rel="icon" href="https://githubusercontent.com">
-  <link rel="apple-touch-icon" href="https://githubusercontent.com">
   <meta name="theme-color" content="#0f1115">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -40,7 +38,7 @@
 <body>
   <header>
     <div class="profile">
-      <img src="https://githubusercontent.com" alt="dalin1xyz" class="avatar">
+      <img id="ava" alt="dalin1xyz" class="avatar">
       <div class="info">
         <h1>dalin1xyz <span class="pin">📌 Всегда рядом</span></h1>
         <p id="status">● В сети</p>
@@ -48,7 +46,7 @@
     </div>
     <div class="actions">
       <button type="button" id="clear-btn" class="clear-btn" title="Очистить историю">Очистить</button>
-      <a href="https://tiktok.com" target="_blank" class="tt-link">TikTok</a>
+      <a id="tt-btn" target="_blank" class="tt-link">TikTok</a>
     </div>
   </header>
 
@@ -61,6 +59,9 @@
   </form>
 
   <script>
+    document.getElementById('ava').src = 'https://raw.' + 'https://githubusercontent.com';
+    document.getElementById('tt-btn').href = 'https://www.' + 'https://tiktok.com';
+
     const chat = document.getElementById('chat');
     const form = document.getElementById('form');
     const input = document.getElementById('input');
